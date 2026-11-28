@@ -29,3 +29,20 @@ Hasta nov-2026 las tandas se escribían en un orden fijo de columnas; como la co
 - abrir en el navegador `URL_DEL_WEB_APP?action=reparar` (devuelve cuántas filas arregló).
 
 También agrega la fila `granel_tn` en la hoja PRODUCTO si falta (para poder cargarle costo y precio).
+
+## Desde el 28-nov-2026: corre sobre la plataforma nueva
+
+El backend ya no es este Apps Script: las dos apps llaman a `https://ingeco-plataforma.vercel.app/api/pavimax`
+(repo `ingeco-plataforma`, carpeta `sistemas/pavimax`). `Code.gs` quedó como **reenvío + ayudante de Drive**: la
+dirección vieja `/exec` le pasa todo a la plataforma, y la plataforma le pide a este script que guarde las fotos de
+remitos y las facturas en la carpeta de Drive de siempre.
+
+- **No volver a subir el backend viejo con clasp.** Está guardado en `anterior/` (versión 31).
+- Los cambios de lógica se hacen en `ingeco-plataforma/sistemas/pavimax/Code.gs`.
+- La planilla de Google se actualiza sola cada 5 minutos y **se puede seguir editando a mano** (stock inicial,
+  umbrales, costos y precios, usuarios, clientes, correcciones): lo escrito a mano viaja a la plataforma en la
+  pasada siguiente. Si justo el sistema estaba escribiendo la misma pestaña y el cambio a mano agrega o borra
+  filas, gana el sistema y hay que repetir el cambio.
+- El recordatorio de las 17 h corre en la plataforma; `recordatorioProduccion()` quedó vacía acá a propósito.
+- Volver atrás: `clasp deploy -i AKfycbwVT-G9YOvStVO12fwGfYLGfyag92uOssxx5YmfTN7WIbt1D7WacuLra-7zSI9Phzl2_g -V 31`
+  y reponer la URL `/exec` en `cargar.html` e `index.html` (`API_URL`).

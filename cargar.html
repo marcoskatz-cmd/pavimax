@@ -556,7 +556,7 @@
 <script>
 /* ===== CONFIG ===== */
 const CONFIG = {
-  API_URL:   'https://script.google.com/macros/s/AKfycbwVT-G9YOvStVO12fwGfYLGfyag92uOssxx5YmfTN7WIbt1D7WacuLra-7zSI9Phzl2_g/exec',
+  API_URL:   'https://ingeco-plataforma.vercel.app/api/pavimax',
   SHEET_URL: 'https://docs.google.com/spreadsheets/d/1r3LxaldzRNRA3GMenSbOfPk1nXZkjQvo9BJOa01dqv0/edit?usp=sharing',
   POLL_MS:   30000
 };
@@ -1219,19 +1219,34 @@ function subirFactura(p) {
   inp.addEventListener('change', async () => {
     const f = inp.files[0];
     if (!f) return;
-    if (f.size > 15 * 1024 * 1024) { toast('El archivo pesa más de 15 MB', 'err'); return; }
-    const b64 = await new Promise((ok, ko) => {
-      const rd = new FileReader();
-      rd.onload = () => ok(String(rd.result).split(',')[1]);
-      rd.onerror = ko;
-      rd.readAsDataURL(f);
-    });
+    // El servidor acepta hasta ~3 MB por archivo. Las fotos se achican acá (siguen siendo legibles); un PDF no.
+    const esImagen = /^image\//.test(f.type || '');
+    if (!esImagen && f.size > 3 * 1024 * 1024) { toast('El PDF pesa más de 3 MB. Probá con uno más liviano o sacale una foto.', 'err'); return; }
+    let b64, mime = f.type || 'application/pdf';
+    try {
+      const dataUrl = await new Promise((ok, ko) => {
+        const rd = new FileReader();
+        rd.onload = () => ok(String(rd.result));
+        rd.onerror = ko;
+        rd.readAsDataURL(f);
+      });
+      b64 = dataUrl.split(',')[1];
+      if (esImagen && f.size > 600 * 1024) {
+        const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = dataUrl; });
+        let w = img.width, h = img.height; const lado = 2200;
+        if (w > lado || h > lado) { if (w >= h) { h = Math.round(h * lado / w); w = lado; } else { w = Math.round(w * lado / h); h = lado; } }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1]; mime = 'image/jpeg';
+      }
+    } catch (e) { toast('No se pudo leer el archivo', 'err'); return; }
+    if (b64.length > 4 * 1024 * 1024) { toast('El archivo es demasiado pesado', 'err'); return; }
     p._subiendo = true; renderHistorial();
     try {
       const r = await fetch(CONFIG.API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: cuerpoPost({ action: 'subirFactura', id: p.id, archivo_base64: b64, mime: f.type || 'application/pdf', con_all: true })
+        body: cuerpoPost({ action: 'subirFactura', id: p.id, archivo_base64: b64, mime: mime, con_all: true })
       });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'error');

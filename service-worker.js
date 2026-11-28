@@ -1,5 +1,5 @@
 /* PAVIMAX service worker â€” habilita PWA + notificaciones desde SW. */
-const CACHE = 'pavimax-v26';
+const CACHE = 'pavimax-v27';
 // Estilo comÃºn de la App INGECO: red primero (siempre la Ãºltima), cachÃ© solo sin seÃ±al.
 const COMUN = 'https://app.ingecosa.com.ar/ingeco.';
 const ASSETS = [
@@ -28,7 +28,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   // Llamadas al Apps Script y a Drive siempre van directo a la red (datos vivos)
-  if (url.indexOf('script.google.com') !== -1
+  if (url.indexOf('ingeco-plataforma.vercel.app') !== -1
+   || url.indexOf('script.google.com') !== -1
    || url.indexOf('googleusercontent.com') !== -1
    || url.indexOf('drive.google.com') !== -1) {
     return;
