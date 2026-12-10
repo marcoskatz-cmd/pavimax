@@ -321,11 +321,15 @@
   .hist-filtros button { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
   .hist-filtros button.on { background:var(--tinta); color:var(--fondo); border-color:var(--tinta); }
   .hist-filtros input { flex:1; min-width:140px; border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:13px; }
-  .hist-row { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; gap:10px; align-items:center; box-shadow:var(--shadow); }
-  .hist-row .info { flex:1; min-width:0; }
-  .hist-row .cli { font-weight:700; }
-  .hist-row .obs { font-size:12px; color:var(--muted); margin-top:2px; }
-  .hist-row .obs a { color:var(--info); }
+  .hist-row { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; box-shadow:var(--shadow); }
+  .hist-row .h-top { display:flex; gap:10px; align-items:baseline; justify-content:space-between; }
+  .hist-row .cli { font-weight:700; font-size:16px; min-width:0; overflow-wrap:anywhere; }
+  .hist-row .h-cant { font-weight:800; white-space:nowrap; text-align:right; color:var(--tinta); }
+  .hist-row .h-cant small { display:block; font-weight:500; font-size:12px; color:var(--muted); }
+  .hist-row .obs { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.45; }
+  .hist-row .obs a { color:var(--info); white-space:nowrap; }
+  .hist-row .h-acc { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .hist-row .h-acc > * { flex:1 1 130px; min-height:40px; max-width:none; }
   .iva-toggle { display:flex; gap:6px; margin-bottom:8px; }
 .iva-toggle button { flex:1; padding:9px; border:2px solid var(--border); border-radius:10px; background:var(--surface); font-weight:700; font-size:14px; cursor:pointer; }
 .iva-toggle button.on { border-color:#157f3d; background:#e8f5ec; color:#0f5e2d; }
@@ -1193,6 +1197,15 @@ function renderPendientes() {
 }
 
 // Chips compactos con lo que queda pendiente por producto (solo los que son > 0)
+function cantidadHistHtml(totals) {
+  const kg = materialKg(totals);
+  const otros = [];
+  if (Number(totals.granel_tn) > 0) otros.push(`${fmtNum(totals.granel_tn)} tn a granel`);
+  ['1l', '5l', '20l'].forEach(t => { if (Number(totals['emul_' + t]) > 0) otros.push(`${fmtNum(totals['emul_' + t])}×${t.toUpperCase()}`); });
+  if (!(kg > 0) && !otros.length) return '—';
+  return (kg > 0 ? `${fmtNum(kg)} kg` : '') + (otros.length ? `<small>${otros.join(' · ')}</small>` : '');
+}
+
 function productChipsHtml(totals) {
   const kg = materialKg(totals);
   const parts = [];
@@ -1225,38 +1238,31 @@ function renderHistorial() {
   rows.forEach(p => {
     const el = document.createElement('div');
     el.className = 'hist-row';
-    el.innerHTML = `<div class="info"><div class="cli"></div><div class="obs"></div></div>
-      <div class="cant">${productChipsHtml(p.productos_total || {})}</div>
-      <button type="button" class="precio-btn"></button>
-      <select class="pago-sel"></select>`;
+    el.innerHTML = `<div class="h-top"><div class="cli"></div><div class="h-cant"></div></div>
+      <div class="obs"></div>
+      <div class="h-acc"><button type="button" class="precio-btn"></button><button type="button" class="precio-btn fac-btn"></button><select class="pago-sel"></select></div>`;
+    el.querySelector('.cli').textContent = p.cliente || '';
+    el.querySelector('.h-cant').innerHTML = cantidadHistHtml(p.productos_total || {});
     const pb = el.querySelector('.precio-btn');
     pb.textContent = precioTexto(p);
     pb.classList.toggle('vacio', pb.textContent.startsWith('💲'));
     pb.addEventListener('click', () => editarPrecio(p));
-    const fac = document.createElement('div');
-    fac.className = 'obs';
-    if (p.link_factura) {
-      const a = document.createElement('a');
-      a.href = p.link_factura; a.target = '_blank'; a.textContent = '🧾 factura ↗';
-      fac.appendChild(a);
-    }
-    const fb = document.createElement('button');
-    fb.type = 'button'; fb.className = 'precio-btn' + (p.link_factura ? '' : ' vacio');
-    fb.style.marginLeft = '6px';
-    fb.textContent = p._subiendo ? 'Subiendo…' : (p.link_factura ? 'Reemplazar' : '🧾 Cargar factura');
+    const fb = el.querySelector('.fac-btn');
+    fb.classList.toggle('vacio', !p.link_factura);
+    fb.textContent = p._subiendo ? 'Subiendo…' : (p.link_factura ? '🧾 Reemplazar factura' : '🧾 Cargar factura');
     fb.disabled = !!p._subiendo;
     fb.addEventListener('click', () => subirFactura(p));
-    fac.appendChild(fb);
-    el.querySelector('.info').appendChild(fac);
-    el.querySelector('.cli').textContent = p.cliente || '';
     const obs = el.querySelector('.obs');
+    const est0 = p.estado_pago || 'sin pagar';
     obs.textContent = 'Entregado ' + (p.fecha_entrega || '—').split(' ')[0]
       + ((p.entregas || []).length > 1 ? ` · ${p.entregas.length} tandas` : '')
-      + (p.estado_pago !== 'sin pagar' && p.fecha_pago ? ` · ${p.estado_pago} desde ${p.fecha_pago}` : '');
-    if (p.link_remito) {
-      const a = document.createElement('a');
-      a.href = p.link_remito; a.target = '_blank'; a.textContent = ' · remito ↗';
-      obs.appendChild(a);
+      + (est0 !== 'sin pagar' && p.fecha_pago ? ` · ${est0} desde ${String(p.fecha_pago).split(' ')[0]}` : '');
+    for (const [link, txt] of [[p.link_remito, 'remito ↗'], [p.link_factura, 'factura ↗']]) {
+      if (!link) continue;
+      obs.appendChild(document.createTextNode(' · '));
+      const lk = document.createElement('a');
+      lk.href = link; lk.target = '_blank'; lk.rel = 'noopener'; lk.textContent = txt;
+      obs.appendChild(lk);
     }
     const sel = el.querySelector('.pago-sel');
     const est = p.estado_pago || 'sin pagar';
