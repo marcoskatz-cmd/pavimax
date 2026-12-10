@@ -436,6 +436,27 @@
   .modal .nota { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .aviso-motivo { background: var(--ambar-suave); border: 1px solid var(--ambar); color: var(--ambar-texto); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
   #motivoModalBg { z-index: 120; }
+  .tabs button { font-size: 13px; padding: 10px 4px; }
+  .cfg-filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cfg-filtros::-webkit-scrollbar { display: none; }
+  .cfg-filtros button { flex: none; padding: 7px 12px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); font: inherit; font-size: 13px; font-weight: 600; color: var(--texto-2); }
+  .cfg-filtros button.on { background: var(--azul-suave); border-color: var(--azul); color: var(--tinta); }
+  .cfg-row { display: flex; align-items: center; gap: 10px; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .cfg-row .info { flex: 1; min-width: 0; }
+  .cfg-row .nom { font-weight: 700; font-size: 15px; }
+  .cfg-row .q { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .cfg-row .cupo { font-size: 13px; margin-top: 4px; }
+  .cfg-row .cupo b { color: var(--tinta); }
+  .cfg-row.baja { opacity: .6; }
+  .cfg-row.nuevo { border-style: dashed; }
+  .cfg-row button { flex: none; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--azul); background: var(--superficie); color: var(--azul); font: inherit; font-weight: 700; font-size: 14px; }
+  .cfg-row.nuevo button { background: var(--azul); color: #fff; }
+  .chip-mini { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
+  .chip-mini.baja { background: var(--fondo-2, #ebe9e3); color: var(--texto-2); }
+  .chip-mini.sintel { background: var(--ambar-suave); color: var(--ambar-texto); }
+  .cfg-reglas p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: var(--texto-2); }
+  .cfg-reglas p:last-child { margin-bottom: 0; }
+  .cfg-reglas b { color: var(--texto); }
   #comprobante { display: none; position: fixed; inset: 0; z-index: 200; background: var(--fondo); overflow: auto; padding: 16px; }
   #comprobante.show { display: block; }
   .cp-hoja { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 22px 20px; color: #111; }
@@ -468,6 +489,7 @@
 <div class="tabs" id="tabs">
   <button data-vista="pedidos" class="on">Pedidos</button>
   <button data-vista="cuentas">Cuentas<span class="tab-badge" id="revBadge" style="display:none"></span></button>
+  <button data-vista="config">Configuración</button>
 </div>
 
 <main id="vistaCuentas" style="display:none">
@@ -497,6 +519,41 @@
   <details class="plegable"><summary>Cobros registrados</summary><div class="lista-mini" id="cobrosList"></div></details>
   <details class="plegable"><summary>Registro de excepciones y cambios</summary><div class="lista-mini" id="registroList"></div></details>
   <details class="plegable"><summary>WhatsApp enviados a clientes</summary><div class="lista-mini" id="wspList"></div></details>
+</main>
+
+<main id="vistaConfig" style="display:none">
+  <h1>Configuración</h1>
+  <p class="lead">Clientes y cuentas corrientes. El teléfono es el que usa el bot para reconocer al cliente por WhatsApp. Cambiar el cupo de una cuenta pide motivo y queda registrado.</p>
+
+  <div class="cta-resumen">
+    <div class="stock-card"><div class="lbl">Clientes</div><div class="num" id="cfgTotal">—</div><div class="sub">cargados</div></div>
+    <div class="stock-card"><div class="lbl">Con cuenta</div><div class="num" id="cfgConCuenta">—</div><div class="sub">corriente</div></div>
+    <div class="stock-card"><div class="lbl">Sin teléfono</div><div class="num" id="cfgSinTel">—</div><div class="sub">el bot no los reconoce</div></div>
+  </div>
+
+  <div class="section-title">Clientes y cuentas corrientes</div>
+  <div class="cfg-filtros" id="cfgFiltros">
+    <button data-f="todos" class="on">Todos</button>
+    <button data-f="cuenta">Con cuenta</button>
+    <button data-f="sincuenta">Sin cuenta</button>
+    <button data-f="sintel">Sin teléfono</button>
+    <button data-f="baja">De baja</button>
+    <button data-f="nuevos">Sin cargar</button>
+  </div>
+  <div class="cta-buscar">
+    <input type="search" id="cfgBuscar" placeholder="Buscar por nombre o teléfono…">
+    <button type="button" id="cfgNuevoBtn">+ Cliente</button>
+  </div>
+  <div id="cfgList"><div class="empty">Cargando…</div></div>
+
+  <div class="section-title">Cómo se calcula la cuenta corriente</div>
+  <div class="form-card cfg-reglas">
+    <p><b>Qué ocupa el cupo:</b> todo lo pedido y no pagado. Lo entregado queda "a cobrar"; lo que falta entregar, "en producción". Al registrar el cobro se libera.</p>
+    <p><b>Cuenta en bolsas:</b> 1 bolsa de 25 kg = 1; 1 big bag = 40; 1 tn a granel = 40. La emulsión no cuenta.</p>
+    <p><b>Cuenta en pesos:</b> se usa el precio cargado en el pedido; si no tiene, el de la lista de precios.</p>
+    <p><b>Sin cuenta:</b> desde la oficina se carga igual que siempre; lo que pida por WhatsApp va a revisión.</p>
+    <p><b>Dado de baja:</b> el bot no lo atiende y no aparece para cargar pedidos nuevos por WhatsApp.</p>
+  </div>
 </main>
 
 <main id="vistaPedidos">
@@ -1908,9 +1965,10 @@ function mostrarVista(v) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.vista === v));
   document.getElementById('vistaPedidos').style.display = v === 'pedidos' ? '' : 'none';
   document.getElementById('vistaCuentas').style.display = v === 'cuentas' ? '' : 'none';
-  history.replaceState(null, '', v === 'cuentas' ? '#cuentas' : location.pathname + location.search);
+  document.getElementById('vistaConfig').style.display = v === 'config' ? '' : 'none';
+  history.replaceState(null, '', v === 'pedidos' ? location.pathname + location.search : '#' + v);
   window.scrollTo(0, 0);
-  if (v === 'cuentas') { renderCuentas(); cargarCuentas(); }
+  if (v !== 'pedidos') { renderCuentas(); cargarCuentas(); }
 }
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
 
@@ -1934,6 +1992,7 @@ function renderCuentas() {
   const badge = document.getElementById('revBadge');
   badge.textContent = d.en_revision.length;
   badge.style.display = d.en_revision.length ? '' : 'none';
+  renderConfig();
   if (document.getElementById('vistaCuentas').style.display === 'none') return;
 
   const aCobrar = d.clientes.reduce((s, c) => s + c.a_cobrar.pesos, 0);
@@ -2174,7 +2233,7 @@ document.getElementById('ctaNuevoBtn').addEventListener('click', () => abrirForm
 document.getElementById('cliEditarBtn').addEventListener('click', () => abrirFormCliente(clienteAbierto()));
 function abrirFormCliente(c) {
   cta.formOriginal = c && c.registrado ? c : null;
-  document.getElementById('cfTitulo').textContent = c ? 'Editar ' + c.cliente : 'Cliente nuevo';
+  document.getElementById('cfTitulo').textContent = c && c.registrado ? 'Editar ' + c.cliente : (c ? 'Cargar ' + c.cliente : 'Cliente nuevo');
   document.getElementById('cfNombre').value = c ? c.cliente : '';
   document.getElementById('cfTel').value = c ? c.telefono : '';
   document.getElementById('cfNotas').value = c ? c.notas || '' : '';
@@ -2219,6 +2278,54 @@ document.getElementById('cfGuardar').addEventListener('click', async () => {
   if (cta.abierto) { cta.abierto = nombre; renderFicha(); }
 });
 
+/* ----- Configuración: clientes y cuentas ----- */
+cta.cfgFiltro = 'todos';
+function renderConfig() {
+  const d = cta.datos;
+  if (!d || document.getElementById('vistaConfig').style.display === 'none') return;
+  const reg = d.clientes.filter(c => c.registrado);
+  document.getElementById('cfgTotal').textContent = reg.length;
+  document.getElementById('cfgConCuenta').textContent = reg.filter(c => c.tipo_cupo).length;
+  document.getElementById('cfgSinTel').textContent = reg.filter(c => !c.telefono && c.activo !== false).length;
+  const q = document.getElementById('cfgBuscar').value.trim().toLowerCase();
+  const F = {
+    todos: c => c.registrado, cuenta: c => c.registrado && c.tipo_cupo, sincuenta: c => c.registrado && !c.tipo_cupo,
+    sintel: c => c.registrado && !c.telefono, baja: c => c.registrado && c.activo === false, nuevos: c => !c.registrado
+  };
+  const lista = d.clientes.filter(F[cta.cfgFiltro] || F.todos)
+    .filter(c => !q || c.cliente.toLowerCase().includes(q) || String(c.telefono).includes(q))
+    .sort((a, b) => a.cliente.localeCompare(b.cliente));
+  const nuevos = d.clientes.filter(c => !c.registrado).length;
+  document.querySelector('#cfgFiltros [data-f="nuevos"]').textContent = 'Sin cargar' + (nuevos ? ' (' + nuevos + ')' : '');
+  document.getElementById('cfgList').innerHTML = lista.length ? lista.map(c => {
+    if (!c.registrado) {
+      return '<div class="cfg-row nuevo" data-cli="' + h(c.cliente) + '"><div class="info"><div class="nom">' + h(c.cliente) + '</div>'
+        + '<div class="q">Aparece en pedidos pero no está en la lista de clientes.</div></div><button type="button">Cargar</button></div>';
+    }
+    const cuenta = c.tipo_cupo ? 'Cuenta: <b>' + h(cantCupo(c.cupo, c.tipo_cupo)) + '</b>'
+      + ' · usa ' + h(cantCupo(c.tipo_cupo === 'pesos' ? c.usado.pesos : c.usado.bolsas, c.tipo_cupo)) : 'Sin cuenta corriente';
+    return '<div class="cfg-row' + (c.activo === false ? ' baja' : '') + '" data-cli="' + h(c.cliente) + '"><div class="info">'
+      + '<div class="nom">' + h(c.cliente) + (c.activo === false ? '<span class="chip-mini baja">de baja</span>' : '') + (!c.telefono ? '<span class="chip-mini sintel">sin teléfono</span>' : '') + '</div>'
+      + '<div class="q">' + (c.telefono ? '📱 ' + h(c.telefono) : 'Sin teléfono de WhatsApp') + (c.notas ? ' · ' + h(c.notas) : '') + '</div>'
+      + '<div class="cupo">' + cuenta + '</div></div><button type="button">Editar</button></div>';
+  }).join('') : '<div class="empty">' + (q ? 'Ningún cliente coincide.' : 'No hay clientes en este filtro.') + '</div>';
+}
+document.getElementById('cfgFiltros').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]');
+  if (!b) return;
+  cta.cfgFiltro = b.dataset.f;
+  document.querySelectorAll('#cfgFiltros button').forEach(x => x.classList.toggle('on', x === b));
+  renderConfig();
+});
+document.getElementById('cfgBuscar').addEventListener('input', renderConfig);
+document.getElementById('cfgNuevoBtn').addEventListener('click', () => abrirFormCliente(null));
+document.getElementById('cfgList').addEventListener('click', e => {
+  const r = e.target.closest('.cfg-row');
+  if (!r || !cta.datos) return;
+  const c = cta.datos.clientes.find(x => x.cliente === r.dataset.cli);
+  if (c) abrirFormCliente(c);
+});
+
 /* ----- pedir motivo (promesa) ----- */
 function pedirMotivo(o) {
   return new Promise(resolve => {
@@ -2252,7 +2359,7 @@ function pedirMotivo(o) {
 
 /* ----- arranque ----- */
 try { cta.datos = JSON.parse(localStorage.getItem('pavimax_cuentas_cache') || 'null'); } catch (_) {}
-if (location.hash === '#cuentas') mostrarVista('cuentas'); else { renderCuentas(); cargarCuentas(); }
+if (location.hash === '#cuentas' || location.hash === '#config') mostrarVista(location.hash.slice(1)); else { renderCuentas(); cargarCuentas(); }
 setInterval(cargarCuentas, 60000);
 </script>
 </body>
