@@ -377,6 +377,84 @@
   .hist-filtros button.on { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); }
   .modal { border-radius: var(--radio) var(--radio) 0 0; }
 </style>
+<style>
+  /* ===== Pestañas Pedidos / Cuentas ===== */
+  .tabs { display: flex; gap: 6px; padding: 10px 16px 0; max-width: 720px; margin: 0 auto; }
+  .tabs button { flex: 1; padding: 10px 8px; border: 1px solid var(--linea); background: var(--superficie); color: var(--texto-2);
+    border-radius: 10px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; position: relative; }
+  .tabs button.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .tabs .tab-badge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 6px; border-radius: 10px;
+    background: var(--ambar); color: #fff; font-size: 12px; line-height: 18px; }
+  .wsp-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-left: 4px;
+    background: var(--teal-suave); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--superficie)); }
+
+  /* ===== Cuentas ===== */
+  .cta-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .bot-estado { font-size: 12px; color: var(--muted); margin: 6px 0 4px; }
+  .bot-estado b { color: var(--texto); }
+  .cta-buscar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .cta-buscar input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 15px; background: var(--superficie); }
+  .cta-buscar button { white-space: nowrap; padding: 0 14px; border-radius: 10px; border: 1px solid var(--azul); background: var(--azul); color: #fff; font: inherit; font-weight: 700; }
+  .cta-row { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+  .cta-row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cta-row .nom { font-weight: 700; font-size: 15px; }
+  .cta-row .deuda { font-weight: 800; color: var(--tinta); white-space: nowrap; }
+  .cta-row .deuda small { font-weight: 500; color: var(--muted); font-size: 11px; display: block; text-align: right; }
+  .cta-row .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .cta-row.baja { opacity: .55; }
+  .barra { height: 8px; border-radius: 5px; background: var(--fondo); border: 1px solid var(--linea); overflow: hidden; margin-top: 8px; }
+  .barra > span { display: block; height: 100%; background: var(--teal); }
+  .barra.casi > span { background: var(--ambar); }
+  .barra.pasado > span { background: var(--alerta); }
+  .barra-txt { font-size: 12px; margin-top: 4px; color: var(--texto-2); }
+  .barra-txt.pasado { color: var(--alerta); font-weight: 700; }
+  .rev-card { background: var(--ambar-suave); border: 1px solid var(--ambar); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .rev-card .nom { font-weight: 700; }
+  .rev-card .det { font-size: 14px; margin: 4px 0; }
+  .rev-card .por-que { font-size: 13px; color: var(--ambar-texto); }
+  .rev-card .acc { display: flex; gap: 8px; margin-top: 10px; }
+  .rev-card .acc .btn { flex: 1; padding: 10px; font-size: 14px; }
+  .field label.ped-cobro { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; margin: 0; border-bottom: 1px solid var(--linea); color: var(--texto); font-weight: 500; font-size: 14px; cursor: pointer; }
+  .field label.ped-cobro:last-child { border-bottom: 0; }
+  .field label.ped-cobro input { width: 22px; height: 22px; padding: 0; margin: 1px 0 0; flex: none; accent-color: var(--azul); }
+  .field label.chk { display: flex; align-items: center; gap: 8px; color: var(--texto); }
+  .field label.chk input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--azul); }
+  .ped-cobro .txt { flex: 1; min-width: 0; font-size: 14px; }
+  .ped-cobro .txt small { display: block; color: var(--muted); font-size: 12px; }
+  .ped-cobro .monto { font-weight: 800; white-space: nowrap; }
+  .sel-total { display: flex; justify-content: space-between; font-weight: 800; padding: 10px 0 0; border-top: 2px solid var(--linea); margin-top: 4px; }
+  .lista-mini { font-size: 13px; }
+  .lista-mini .it { padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .lista-mini .it:last-child { border-bottom: 0; }
+  .lista-mini .it .q { color: var(--muted); font-size: 12px; }
+  .lista-mini .it .mot { font-style: italic; }
+  details.plegable { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 4px 14px; margin-bottom: 8px; }
+  details.plegable summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  .tipo-cupo { display: flex; gap: 6px; }
+  .tipo-cupo button { flex: 1; padding: 9px; border: 1px solid var(--linea); border-radius: 8px; background: var(--superficie); font: inherit; font-weight: 600; }
+  .tipo-cupo button.on { background: var(--azul-suave); border-color: var(--azul); color: var(--tinta); }
+  .modal .nota { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .aviso-motivo { background: var(--ambar-suave); border: 1px solid var(--ambar); color: var(--ambar-texto); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+  #motivoModalBg { z-index: 120; }
+  #comprobante { display: none; position: fixed; inset: 0; z-index: 200; background: var(--fondo); overflow: auto; padding: 16px; }
+  #comprobante.show { display: block; }
+  .cp-hoja { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 22px 20px; color: #111; }
+  .cp-hoja h2 { font-size: 19px; margin: 16px 0 2px; }
+  .cp-fecha { color: #555; font-size: 14px; }
+  .cp-hoja table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+  .cp-hoja td { padding: 9px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .cp-hoja td:first-child { color: #555; width: 40%; }
+  .cp-monto { font-size: 21px; font-weight: 800; }
+  .cp-pie { margin-top: 22px; font-size: 12px; color: #555; }
+  .cp-botones { display: flex; gap: 8px; margin-top: 20px; }
+  .cp-botones .btn { flex: 1; }
+  @media print {
+    body > *:not(#comprobante) { display: none !important; }
+    #comprobante { position: static; padding: 0; background: #fff; }
+    .cp-hoja { border: 0; max-width: none; }
+    .cp-botones { display: none; }
+  }
+</style>
 </head>
 <body>
 
@@ -387,7 +465,41 @@
   <a class="link-app" href="index.html">App ↗</a>
 </header>
 
-<main>
+<div class="tabs" id="tabs">
+  <button data-vista="pedidos" class="on">Pedidos</button>
+  <button data-vista="cuentas">Cuentas<span class="tab-badge" id="revBadge" style="display:none"></span></button>
+</div>
+
+<main id="vistaCuentas" style="display:none">
+  <h1>Cuentas corrientes</h1>
+  <p class="lead">Lo que debe cada cliente, los pedidos por WhatsApp que esperan tu aprobación y los cobros. Todo lo que se hace fuera de regla queda registrado con su motivo.</p>
+
+  <div class="cta-resumen">
+    <div class="stock-card"><div class="lbl">A cobrar</div><div class="num" id="ctaACobrar">—</div><div class="sub">entregado sin pagar</div></div>
+    <div class="stock-card"><div class="lbl">Para revisar</div><div class="num" id="ctaRevision">—</div><div class="sub">pedidos WhatsApp</div></div>
+    <div class="stock-card"><div class="lbl">Clientes</div><div class="num" id="ctaClientes">—</div><div class="sub">con cuenta</div></div>
+  </div>
+  <div class="bot-estado" id="botEstado"></div>
+
+  <div id="revWrap" style="display:none">
+    <div class="section-title">Pedidos por WhatsApp para revisar</div>
+    <div id="revList"></div>
+  </div>
+
+  <div class="section-title">Clientes</div>
+  <div class="cta-buscar">
+    <input type="search" id="ctaBuscar" placeholder="Buscar cliente…">
+    <button type="button" id="ctaNuevoBtn">+ Cliente</button>
+  </div>
+  <div id="ctaList"><div class="empty">Cargando…</div></div>
+
+  <div class="section-title">Historial</div>
+  <details class="plegable"><summary>Cobros registrados</summary><div class="lista-mini" id="cobrosList"></div></details>
+  <details class="plegable"><summary>Registro de excepciones y cambios</summary><div class="lista-mini" id="registroList"></div></details>
+  <details class="plegable"><summary>WhatsApp enviados a clientes</summary><div class="lista-mini" id="wspList"></div></details>
+</main>
+
+<main id="vistaPedidos">
 
   <h1>Cargar y gestionar pedidos</h1>
   <p class="lead">Esta página es para la oficina. Cargá pedidos nuevos y reasigná fechas si necesitás reacomodar para cumplir.</p>
@@ -547,6 +659,98 @@
       <button class="btn btn-primary" id="capContinuarBtn">Continuar</button>
       <button class="btn btn-danger" id="capConfirmBtn" style="display:none">Sí, confirmar cambio</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal: ficha del cliente (deuda, pedidos sin pagar, cobro) -->
+<div class="modal-bg" id="cliModalBg">
+  <div class="modal">
+    <h2 id="cliNombre">Cliente</h2>
+    <div class="sub" id="cliSub"></div>
+    <div id="cliCupo"></div>
+    <div class="field" style="margin-top:12px">
+      <label>Pedidos sin pagar — marcá los que cobrás</label>
+      <div id="cliPedidos"></div>
+      <div class="sel-total" id="cliSelTotal" style="display:none"><span>Seleccionado</span><span id="cliSelMonto"></span></div>
+    </div>
+    <div id="cliRevision"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="cliCobrarBtn" type="button">Registrar cobro</button>
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn btn-secondary" id="cliResumenBtn" type="button">Enviar resumen por WhatsApp</button>
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn btn-secondary" id="cliEditarBtn" type="button">Editar datos y cuenta</button>
+      <button class="btn btn-secondary" id="cliCerrarBtn" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: alta / edición de cliente -->
+<div class="modal-bg" id="cliFormBg">
+  <div class="modal">
+    <h2 id="cfTitulo">Cliente</h2>
+    <div class="sub">El teléfono es el que usa el bot para reconocerlo por WhatsApp.</div>
+    <div class="field"><label>Nombre <span class="req">*</span></label><input type="text" id="cfNombre" autocomplete="off"></div>
+    <div class="field"><label>Teléfono(s) de WhatsApp</label><input type="tel" id="cfTel" autocomplete="off" placeholder="ej. 381 512 3456 (varios, separados por coma)"></div>
+    <div class="field">
+      <label>Cuenta corriente</label>
+      <div class="tipo-cupo" id="cfTipo">
+        <button type="button" data-t="">Sin cuenta</button>
+        <button type="button" data-t="bolsas">En bolsas</button>
+        <button type="button" data-t="pesos">En pesos</button>
+      </div>
+      <input type="number" id="cfCupo" inputmode="numeric" min="0" placeholder="Tope" style="margin-top:8px;display:none">
+      <div class="nota" id="cfCupoNota"></div>
+    </div>
+    <div class="field"><label>Notas</label><input type="text" id="cfNotas" autocomplete="off" placeholder="Opcional"></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="cfActivo">Activo (si no, el bot no lo atiende)</label></div>
+    <div class="field" id="cfMotivoWrap" style="display:none"><label>Motivo del cambio de cuenta <span class="req">*</span></label><input type="text" id="cfMotivo" autocomplete="off"></div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="cfCancelar" type="button">Cancelar</button>
+      <button class="btn btn-primary" id="cfGuardar" type="button">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: registrar cobro -->
+<div class="modal-bg" id="cobroBg">
+  <div class="modal">
+    <h2>Registrar cobro</h2>
+    <div class="sub" id="cobroSub"></div>
+    <div class="field"><label>Monto cobrado ($) <span class="req">*</span></label><input type="number" id="cobroMonto" inputmode="decimal" min="0"></div>
+    <div class="field"><label>Medio de pago <span class="req">*</span></label>
+      <select id="cobroMedio"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option><option value="cheque">Cheque</option><option value="echeq">E-cheq</option><option value="otro">Otro</option></select>
+    </div>
+    <div class="field"><label>Observación</label><input type="text" id="cobroObs" autocomplete="off" placeholder="ej. N° de factura o de transferencia"></div>
+    <div class="field" id="cobroMotivoWrap" style="display:none"><label>Motivo de la diferencia <span class="req">*</span></label><input type="text" id="cobroMotivo" autocomplete="off"><div class="nota" id="cobroDif"></div></div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="cobroCancelar" type="button">Cancelar</button>
+      <button class="btn btn-primary" id="cobroGuardar" type="button">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal genérico: pedir motivo (saltear una regla siempre queda asentado) -->
+<div class="modal-bg" id="motivoModalBg">
+  <div class="modal">
+    <h2 id="motTitulo">Motivo</h2>
+    <div class="aviso-motivo" id="motTexto"></div>
+    <div class="field"><label id="motLabel">Motivo <span class="req">*</span></label><textarea id="motInput" rows="2"></textarea></div>
+    <div class="field" id="motExtraWrap" style="display:none"><label id="motExtraLabel"></label><textarea id="motExtra" rows="3"></textarea></div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="motCancelar" type="button">Cancelar</button>
+      <button class="btn btn-primary" id="motAceptar" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Comprobante de pago (no es factura): se imprime o se guarda en PDF desde el navegador -->
+<div id="comprobante">
+  <div class="cp-hoja">
+    <div class="cp-cuerpo"></div>
+    <div class="cp-botones"><button class="btn btn-secondary" id="cpCerrar" type="button">Cerrar</button><button class="btn btn-primary" id="cpImprimir" type="button">Imprimir o guardar PDF</button></div>
   </div>
 </div>
 
@@ -916,7 +1120,7 @@ function renderPendientes() {
       <div class="info">
         <div class="cli"></div>
         <div class="obs"></div>
-        ${parcTag}${listoTag}
+        ${p.origen === 'whatsapp' ? '<span class="wsp-tag">WhatsApp</span>' : ''}${parcTag}${listoTag}
       </div>
       <div class="cant">
         ${chips}
@@ -1263,7 +1467,8 @@ function subirFactura(p) {
 }
 
 /* ===== CARGAR PEDIDO ===== */
-async function cargarPedido() {
+async function cargarPedido(forzarMotivo) {
+  if (typeof forzarMotivo !== 'string') forzarMotivo = '';
   const usuario = getUsuarioName();
   const cliente = getClienteName();
   const obs = document.getElementById('observacion').value.trim();
@@ -1288,7 +1493,7 @@ async function cargarPedido() {
 
   // Warning si alguna fecha no tiene capacidad de bolsas — confirmar
   const cap = state.capacidad && state.capacidad.horizonte;
-  if (cap) {
+  if (cap && !forzarMotivo) {
     const sumPorFecha = {};
     parciales
       .filter(p => p.fecha_entrega && p.bolsas_25kg > 0)
@@ -1317,12 +1522,23 @@ async function cargarPedido() {
         observacion: obs,
         parciales,
         precios: state.precioForm,
-        iva: state.ivaForm
+        iva: state.ivaForm,
+        forzar_motivo: forzarMotivo || undefined
       })
     });
     const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'error');
-    toast(`✓ Pedido #${j.data.id} cargado`, 'ok');
+    if (!j.ok) {
+      const err = String(j.error || 'error').replace(/^Error: /, '');
+      // Se pasa de la cuenta corriente: se puede cargar igual, dejando asentado por qué.
+      if (/^CUPO: /.test(err) && !forzarMotivo) {
+        btn.disabled = false; btn.textContent = 'Cargar pedido';
+        const m = await pedirMotivo({ titulo: 'Supera la cuenta corriente', texto: err.replace(/^CUPO: /, '').replace(/ Para cargarlo igual, indicá el motivo.$/, ''), label: 'Motivo para cargarlo igual' });
+        if (m) return await cargarPedido(m);
+        return;
+      }
+      throw new Error(err);
+    }
+    toast(`✓ Pedido #${j.data.id} cargado` + (forzarMotivo ? ' (fuera de cupo, registrado)' : ''), 'ok');
     // Recordar usuario
     if (!usuarioFijo()) localStorage.setItem('pavimax_usuario', usuario);
     // Reset (menos usuario)
@@ -1663,6 +1879,381 @@ function setStatus(msg, isError) {
   b.textContent = msg;
   b.style.color = isError ? 'var(--warn)' : 'var(--muted)';
 }
+
+/* ===================================================================
+   CUENTAS CORRIENTES — cupo por cliente, cobros, pedidos de WhatsApp en revisión
+   Toda regla salteada pide motivo y queda en la hoja REGISTRO.
+   =================================================================== */
+const cta = { datos: null, abierto: null, seleccion: {}, cargando: false, formOriginal: null, formTipo: '', ultimoCobro: null, cobroCalculado: 0 };
+const MEDIOS = { transferencia: 'Transferencia', efectivo: 'Efectivo', cheque: 'Cheque', echeq: 'E-cheq', otro: 'Otro' };
+const REGLAS = {
+  cupo_excedido: 'Pedido fuera de cupo', sin_cuenta: 'Pedido de cliente sin cuenta', monto_distinto: 'Cobro por otro monto',
+  cobro_anticipado: 'Cobro antes de entregar', pago_a_mano: 'Pago cambiado a mano', pedido_eliminado: 'Pedido eliminado',
+  pedido_rechazado: 'Pedido rechazado', alta_cliente: 'Alta de cliente', cambio_cupo: 'Cambio de cuenta corriente',
+  cambio_cliente: 'Cambio de datos del cliente', resumen_enviado: 'Resumen enviado por WhatsApp', cobro: 'Cobro registrado'
+};
+
+function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function cantCupo(n, unidad) { return unidad === 'pesos' ? fmtPesos(n) : fmtNum(Math.round(n * 10) / 10) + ' bolsas'; }
+
+async function postCta(o) {
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cuerpoPost(o) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(String(j.error || 'error').replace(/^Error: /, ''));
+  return j;
+}
+
+/* ----- pestañas ----- */
+function mostrarVista(v) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.vista === v));
+  document.getElementById('vistaPedidos').style.display = v === 'pedidos' ? '' : 'none';
+  document.getElementById('vistaCuentas').style.display = v === 'cuentas' ? '' : 'none';
+  history.replaceState(null, '', v === 'cuentas' ? '#cuentas' : location.pathname + location.search);
+  window.scrollTo(0, 0);
+  if (v === 'cuentas') { renderCuentas(); cargarCuentas(); }
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
+
+/* ----- datos ----- */
+async function cargarCuentas() {
+  if (cta.cargando) return;
+  cta.cargando = true;
+  try {
+    const j = await postCta({ action: 'cuentas' });
+    cta.datos = j.data;
+    try { localStorage.setItem('pavimax_cuentas_cache', JSON.stringify(j.data)); } catch (_) {}
+    renderCuentas();
+  } catch (e) {
+    if (!cta.datos) document.getElementById('ctaList').innerHTML = '<div class="empty">No se pudieron leer las cuentas: ' + h(e.message) + '</div>';
+  } finally { cta.cargando = false; }
+}
+
+function renderCuentas() {
+  const d = cta.datos;
+  if (!d) return;
+  const badge = document.getElementById('revBadge');
+  badge.textContent = d.en_revision.length;
+  badge.style.display = d.en_revision.length ? '' : 'none';
+  if (document.getElementById('vistaCuentas').style.display === 'none') return;
+
+  const aCobrar = d.clientes.reduce((s, c) => s + c.a_cobrar.pesos, 0);
+  document.getElementById('ctaACobrar').textContent = fmtPesos(aCobrar);
+  document.getElementById('ctaRevision').textContent = d.en_revision.length;
+  document.getElementById('ctaClientes').textContent = d.clientes.filter(c => c.tipo_cupo).length;
+  const modo = { prueba: 'en prueba (solo atiende los números de prueba)', abierto: 'atendiendo a todos los clientes', apagado: 'apagado' }[d.bot.modo] || d.bot.modo;
+  document.getElementById('botEstado').innerHTML = 'Bot de WhatsApp: <b>' + h(d.bot.configurado ? modo : 'sin configurar') + '</b>'
+    + (d.bot.whatsapp ? '' : ' · los avisos a clientes por WhatsApp todavía no están activos');
+
+  // pedidos en revisión
+  document.getElementById('revWrap').style.display = d.en_revision.length ? '' : 'none';
+  document.getElementById('revList').innerHTML = d.en_revision.map(p => {
+    const c = d.clientes.find(x => x.cliente === p.cliente) || {};
+    const valor = c.tipo_cupo === 'pesos' ? p.valor.pesos : p.valor.bolsas;
+    let porQue;
+    if (!c.registrado) porQue = 'El cliente no está en la lista de clientes.';
+    else if (!c.tipo_cupo) porQue = 'El cliente no tiene cuenta corriente configurada.';
+    else if (valor > c.disponible) porQue = 'Supera la cuenta: pide ' + cantCupo(valor, c.tipo_cupo) + ' y tiene disponible ' + cantCupo(Math.max(0, c.disponible), c.tipo_cupo) + '.';
+    else porQue = 'Ahora entra en la cuenta (se liberó cupo desde que lo pidió).';
+    return '<div class="rev-card" data-id="' + h(p.id) + '">'
+      + '<div class="nom">#' + h(p.id) + ' · ' + h(p.cliente) + ' <span class="wsp-tag">WhatsApp</span></div>'
+      + '<div class="det">' + h(p.detalle) + (p.fechas.length ? ' — para el ' + h(p.fechas.join(', ')) : '') + '</div>'
+      + (p.observacion ? '<div class="det" style="color:var(--muted)">' + h(p.observacion) + '</div>' : '')
+      + '<div class="por-que">' + h(porQue) + '</div>'
+      + '<div class="acc"><button class="btn btn-secondary" data-acc="rechazar">Rechazar</button><button class="btn btn-primary" data-acc="autorizar">Autorizar</button></div>'
+      + '</div>';
+  }).join('');
+
+  // clientes
+  const q = document.getElementById('ctaBuscar').value.trim().toLowerCase();
+  const lista = d.clientes.filter(c => !q || c.cliente.toLowerCase().includes(q) || String(c.telefono).includes(q));
+  document.getElementById('ctaList').innerHTML = lista.length ? lista.map(c => {
+    const deuda = c.a_cobrar.pesos > 0 ? fmtPesos(c.a_cobrar.pesos) : (c.a_cobrar.bolsas > 0 ? fmtNum(c.a_cobrar.bolsas) + ' bolsas' : '—');
+    const meta = [c.telefono ? '📱 ' + c.telefono : (c.registrado ? 'sin teléfono' : 'no está en la lista de clientes'),
+      c.pedidos.length ? c.pedidos.length + ' pedido' + (c.pedidos.length > 1 ? 's' : '') + ' sin pagar' : '',
+      c.en_revision.length ? c.en_revision.length + ' para revisar' : '', c.activo === false ? 'dado de baja' : ''].filter(Boolean).join(' · ');
+    return '<div class="cta-row' + (c.activo === false ? ' baja' : '') + '" data-cli="' + h(c.cliente) + '">'
+      + '<div class="top"><span class="nom">' + h(c.cliente) + '</span><span class="deuda">' + deuda + '<small>a cobrar</small></span></div>'
+      + '<div class="meta">' + h(meta) + '</div>' + barraCupo(c) + '</div>';
+  }).join('') : '<div class="empty">' + (q ? 'Ningún cliente coincide.' : 'Todavía no hay clientes.') + '</div>';
+
+  // historial
+  document.getElementById('cobrosList').innerHTML = d.cobros.length ? d.cobros.map(c =>
+    '<div class="it"><b>' + fmtPesos(c.monto) + '</b> · ' + h(c.cliente) + ' · ' + h(MEDIOS[c.medio] || c.medio)
+    + '<div class="q">' + h(c.fecha) + ' · pedidos ' + h(c.pedidos) + ' · ' + h(c.registrado_por) + (c.observacion ? ' · ' + h(c.observacion) : '')
+    + ' · <a href="#" data-comprobante="' + h(c.id_cobro) + '">Comprobante N° ' + h(c.id_cobro) + '</a></div></div>').join('') : '<div class="it q">Sin cobros todavía.</div>';
+  document.getElementById('registroList').innerHTML = d.registro.length ? d.registro.map(r =>
+    '<div class="it"><b>' + h(REGLAS[r.regla] || r.regla) + '</b>' + (r.cliente ? ' · ' + h(r.cliente) : '') + (r.id_pedido ? ' · pedido #' + h(r.id_pedido) : '')
+    + (r.motivo ? '<div class="mot">“' + h(r.motivo) + '”</div>' : '') + (r.detalle ? '<div class="q">' + h(r.detalle) + '</div>' : '')
+    + '<div class="q">' + h(r.fecha) + (r.usuario ? ' · ' + h(r.usuario) : '') + '</div></div>').join('') : '<div class="it q">Nada registrado todavía.</div>';
+  document.getElementById('wspList').innerHTML = d.whatsapp.length ? d.whatsapp.map(w =>
+    '<div class="it">' + h(w.cliente) + ' · <b>' + h(w.estado) + '</b><div class="q">' + h(w.fecha) + ' · ' + h(w.tipo) + (w.error ? ' · ' + h(w.error) : '') + '</div>'
+    + '<div>' + h(w.texto) + '</div></div>').join('') : '<div class="it q">Todavía no se mandó nada.</div>';
+
+  if (cta.abierto) renderFicha();
+}
+
+function barraCupo(c) {
+  if (!c.tipo_cupo) return c.registrado ? '<div class="barra-txt">Sin cuenta corriente: los pedidos por WhatsApp van a revisión.</div>' : '';
+  const usado = c.tipo_cupo === 'pesos' ? c.usado.pesos : c.usado.bolsas;
+  const pct = c.cupo > 0 ? usado / c.cupo * 100 : 0;
+  const cls = pct > 100 ? 'pasado' : (pct >= 80 ? 'casi' : '');
+  const txt = 'Usa ' + cantCupo(usado, c.tipo_cupo) + ' de ' + cantCupo(c.cupo, c.tipo_cupo)
+    + (c.disponible < 0 ? ' · pasado por ' + cantCupo(-c.disponible, c.tipo_cupo) : ' · disponible ' + cantCupo(c.disponible, c.tipo_cupo));
+  const sinPrecio = c.tipo_cupo === 'pesos' && c.sin_precio.length ? ' · ⚠ sin precio: ' + c.sin_precio.join(', ') : '';
+  return '<div class="barra ' + cls + '"><span style="width:' + Math.min(100, pct).toFixed(1) + '%"></span></div>'
+    + '<div class="barra-txt ' + cls + '">' + h(txt + sinPrecio) + '</div>';
+}
+
+/* ----- revisión: autorizar / rechazar ----- */
+document.getElementById('revList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-acc]');
+  if (!b) return;
+  const id = b.closest('.rev-card').dataset.id;
+  const p = cta.datos.en_revision.find(x => String(x.id) === id);
+  if (!p) return;
+  if (b.dataset.acc === 'autorizar') {
+    const m = await pedirMotivo({ titulo: 'Autorizar pedido #' + id, texto: p.cliente + ': ' + p.detalle + '. Pasa a Producción y se le avisa al cliente por WhatsApp.', label: 'Motivo de la autorización' });
+    if (!m) return;
+    await accionCta({ action: 'autorizarPedido', id, motivo: m, con_all: true }, '✓ Pedido #' + id + ' autorizado');
+  } else {
+    const r = await pedirMotivo({ titulo: 'Rechazar pedido #' + id, texto: p.cliente + ': ' + p.detalle + '. No se produce; se le avisa al cliente.', label: 'Motivo (queda en el registro)',
+      extra: 'Mensaje al cliente (opcional; si lo dejás vacío se manda uno genérico)' });
+    if (!r) return;
+    await accionCta({ action: 'rechazarPedido', id, motivo: r, mensaje_cliente: pedirMotivo.extra, con_all: true }, 'Pedido #' + id + ' rechazado');
+  }
+});
+
+async function accionCta(o, ok) {
+  try {
+    const j = await postCta(o);
+    toast(ok, 'ok');
+    if (j.all) aplicarRespuesta(j);
+    await cargarCuentas();
+    return j;
+  } catch (e) {
+    toast('Error: ' + e.message, 'err');
+    return null;
+  }
+}
+
+/* ----- ficha del cliente ----- */
+document.getElementById('ctaBuscar').addEventListener('input', renderCuentas);
+document.getElementById('ctaList').addEventListener('click', e => {
+  const r = e.target.closest('.cta-row');
+  if (!r) return;
+  cta.abierto = r.dataset.cli;
+  cta.seleccion = {};
+  cta.ultimoCobro = null;
+  renderFicha();
+  document.getElementById('cliModalBg').classList.add('show');
+});
+function clienteAbierto() { return cta.datos && cta.datos.clientes.find(c => c.cliente === cta.abierto); }
+function cerrarFicha() { cta.abierto = null; document.getElementById('cliModalBg').classList.remove('show'); }
+document.getElementById('cliCerrarBtn').addEventListener('click', cerrarFicha);
+document.getElementById('cliModalBg').addEventListener('click', e => { if (e.target.id === 'cliModalBg') cerrarFicha(); });
+
+function renderFicha() {
+  const c = clienteAbierto();
+  if (!c) return cerrarFicha();
+  document.getElementById('cliNombre').textContent = c.cliente;
+  document.getElementById('cliSub').textContent = [c.telefono ? '📱 ' + c.telefono : 'sin teléfono', c.notas, c.activo === false ? 'dado de baja' : ''].filter(Boolean).join(' · ');
+  document.getElementById('cliCupo').innerHTML = barraCupo(c)
+    + '<div class="barra-txt">A cobrar: <b>' + fmtPesos(c.a_cobrar.pesos) + '</b> (' + fmtNum(c.a_cobrar.bolsas) + ' bolsas eq.) · En producción: ' + fmtPesos(c.comprometido.pesos) + '</div>'
+    + (cta.ultimoCobro ? '<div class="aviso-motivo" style="margin-top:10px">✓ Cobro N° ' + h(cta.ultimoCobro) + ' registrado. <a href="#" data-comprobante="' + h(cta.ultimoCobro) + '">Imprimir o guardar el comprobante</a></div>' : '');
+  const peds = c.pedidos;
+  document.getElementById('cliPedidos').innerHTML = peds.length ? peds.map(p => {
+    const sinPrecio = p.total.pesos === 0 && p.total.bolsas > 0;
+    return '<label class="ped-cobro"><input type="checkbox" data-id="' + h(p.id) + '"' + (cta.seleccion[p.id] ? ' checked' : '') + '>'
+      + '<span class="txt">#' + h(p.id) + ' · ' + h(p.detalle) + (p.origen === 'whatsapp' ? ' <span class="wsp-tag">WhatsApp</span>' : '')
+      + '<small>' + h(p.situacion) + ' · cargado ' + h(p.fecha_carga) + (sinPrecio ? ' · sin precio' : '') + (p.link_factura ? ' · <a href="' + h(p.link_factura) + '" target="_blank" rel="noopener">factura</a>' : '') + '</small></span>'
+      + '<span class="monto">' + (p.total.pesos ? fmtPesos(p.total.pesos) : '—') + '</span></label>';
+  }).join('') : '<div class="empty">No debe nada 🎉</div>';
+  document.getElementById('cliRevision').innerHTML = c.en_revision.length
+    ? '<div class="aviso-motivo">' + c.en_revision.length + ' pedido(s) por WhatsApp esperan revisión: ' + c.en_revision.map(p => '#' + h(p.id)).join(', ') + '. Se resuelven en la lista "Pedidos por WhatsApp para revisar".</div>' : '';
+  actualizarSeleccion();
+}
+document.getElementById('cliPedidos').addEventListener('change', e => {
+  const i = e.target.closest('input[data-id]');
+  if (!i) return;
+  cta.seleccion[i.dataset.id] = i.checked;
+  actualizarSeleccion();
+});
+function pedidosElegidos() {
+  const c = clienteAbierto();
+  return c ? c.pedidos.filter(p => cta.seleccion[p.id]) : [];
+}
+function actualizarSeleccion() {
+  const el = pedidosElegidos();
+  const tot = el.reduce((s, p) => s + p.total.pesos, 0);
+  document.getElementById('cliSelTotal').style.display = el.length ? '' : 'none';
+  document.getElementById('cliSelMonto').textContent = el.length + ' pedido' + (el.length > 1 ? 's' : '') + ' · ' + fmtPesos(tot);
+  document.getElementById('cliCobrarBtn').disabled = !el.length;
+}
+
+/* ----- cobro ----- */
+document.getElementById('cliCobrarBtn').addEventListener('click', () => {
+  const el = pedidosElegidos();
+  if (!el.length) return;
+  const tot = Math.round(el.reduce((s, p) => s + p.total.pesos, 0) * 100) / 100;
+  cta.cobroCalculado = tot;
+  document.getElementById('cobroSub').textContent = cta.abierto + ' · pedidos ' + el.map(p => '#' + p.id).join(', ') + ' · calculado ' + fmtPesos(tot)
+    + (el.some(p => p.situacion !== 'entregado') ? ' · hay pedidos sin entregar del todo' : '');
+  document.getElementById('cobroMonto').value = tot || '';
+  document.getElementById('cobroObs').value = '';
+  document.getElementById('cobroMotivo').value = '';
+  revisarDiferencia();
+  document.getElementById('cobroBg').classList.add('show');
+});
+function revisarDiferencia() {
+  const m = Number(document.getElementById('cobroMonto').value) || 0;
+  const dif = Math.abs(m - cta.cobroCalculado) >= 1;
+  document.getElementById('cobroMotivoWrap').style.display = dif ? '' : 'none';
+  document.getElementById('cobroDif').textContent = dif ? 'Calculado ' + fmtPesos(cta.cobroCalculado) + ', cobrás ' + fmtPesos(m) + '.' : '';
+}
+document.getElementById('cobroMonto').addEventListener('input', revisarDiferencia);
+document.getElementById('cobroCancelar').addEventListener('click', () => document.getElementById('cobroBg').classList.remove('show'));
+document.getElementById('cobroGuardar').addEventListener('click', async () => {
+  const btn = document.getElementById('cobroGuardar');
+  const crudo = document.getElementById('cobroMonto').value;
+  const monto = Number(crudo);
+  if (crudo === '' || !(monto >= 0)) return toast('Poné el monto cobrado', 'err');
+  const motivo = document.getElementById('cobroMotivo').value.trim();
+  if (Math.abs(monto - cta.cobroCalculado) >= 1 && !motivo) return toast('Indicá el motivo de la diferencia', 'err');
+  btn.disabled = true; btn.textContent = 'Registrando…';
+  const j = await accionCta({
+    action: 'registrarCobro', cliente: cta.abierto, pedidos: pedidosElegidos().map(p => p.id), monto,
+    medio: document.getElementById('cobroMedio').value, observacion: document.getElementById('cobroObs').value.trim(), motivo, con_all: true
+  }, '✓ Cobro registrado: se liberó la cuenta');
+  btn.disabled = false; btn.textContent = 'Registrar';
+  if (!j) return;
+  document.getElementById('cobroBg').classList.remove('show');
+  cta.seleccion = {};
+  cta.ultimoCobro = j.data.id_cobro;
+  renderFicha();
+});
+
+/* ----- comprobante (no es factura) ----- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-comprobante]');
+  if (!a) return;
+  e.preventDefault();
+  const c = cta.datos && cta.datos.cobros.find(x => String(x.id_cobro) === a.dataset.comprobante);
+  if (!c) return toast('No encuentro ese cobro', 'err');
+  imprimirComprobante(c);
+});
+function imprimirComprobante(c) {
+  // Se muestra dentro de la página (en la app instalada del celular una ventana aparte suele bloquearse).
+  const el = document.getElementById('comprobante');
+  el.querySelector('.cp-cuerpo').innerHTML = '<img src="logo.png" alt="PAVIMAX" style="height:40px"><h2>Comprobante de pago N° ' + h(c.id_cobro) + '</h2><div class="cp-fecha">' + h(c.fecha) + '</div>'
+    + '<table><tr><td>Cliente</td><td><b>' + h(c.cliente) + '</b></td></tr><tr><td>Monto recibido</td><td class="cp-monto">' + fmtPesos(c.monto) + '</td></tr>'
+    + '<tr><td>Medio de pago</td><td>' + h(MEDIOS[c.medio] || c.medio) + '</td></tr><tr><td>Pedidos que cancela</td><td>' + h(String(c.pedidos).split(/\s*,\s*/).map(x => '#' + x).join(', ')) + '</td></tr>'
+    + (c.observacion ? '<tr><td>Observación</td><td>' + h(c.observacion) + '</td></tr>' : '')
+    + '<tr><td>Recibió</td><td>' + h(c.registrado_por) + '</td></tr></table>'
+    + '<div class="cp-pie">Documento no válido como factura. PAVIMAX — Grupo INGECO.</div>';
+  document.title = 'Comprobante de pago N° ' + c.id_cobro + ' - ' + c.cliente;
+  el.classList.add('show');
+}
+function cerrarComprobante() { document.getElementById('comprobante').classList.remove('show'); document.title = 'PAVIMAX — Cargar pedido'; }
+document.getElementById('cpCerrar').addEventListener('click', cerrarComprobante);
+document.getElementById('cpImprimir').addEventListener('click', () => window.print());
+
+/* ----- resumen por WhatsApp ----- */
+document.getElementById('cliResumenBtn').addEventListener('click', async () => {
+  const c = clienteAbierto();
+  if (!c) return;
+  if (!c.telefono) return toast(c.cliente + ' no tiene teléfono cargado', 'err');
+  const r = await pedirMotivo({ titulo: 'Enviar resumen a ' + c.cliente, texto: 'Se le manda por WhatsApp lo que tiene entregado sin pagar, lo que está en producción y lo disponible de su cuenta.',
+    label: 'Mensaje al final (opcional, ej. datos para transferir)', opcional: true });
+  if (r === null) return;
+  const j = await accionCta({ action: 'enviarResumen', cliente: c.cliente, mensaje: r }, 'Resumen enviado');
+  if (j && !j.data.enviado) toast('No salió: ' + (j.data.error || j.data.estado), 'err');
+});
+
+/* ----- alta / edición de cliente ----- */
+document.getElementById('ctaNuevoBtn').addEventListener('click', () => abrirFormCliente(null));
+document.getElementById('cliEditarBtn').addEventListener('click', () => abrirFormCliente(clienteAbierto()));
+function abrirFormCliente(c) {
+  cta.formOriginal = c && c.registrado ? c : null;
+  document.getElementById('cfTitulo').textContent = c ? 'Editar ' + c.cliente : 'Cliente nuevo';
+  document.getElementById('cfNombre').value = c ? c.cliente : '';
+  document.getElementById('cfTel').value = c ? c.telefono : '';
+  document.getElementById('cfNotas').value = c ? c.notas || '' : '';
+  document.getElementById('cfActivo').checked = !c || c.activo !== false;
+  document.getElementById('cfCupo').value = c && c.tipo_cupo ? c.cupo : '';
+  document.getElementById('cfMotivo').value = '';
+  elegirTipo(c ? c.tipo_cupo || '' : '');
+  document.getElementById('cliFormBg').classList.add('show');
+}
+function elegirTipo(t) {
+  cta.formTipo = t;
+  document.querySelectorAll('#cfTipo button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.getElementById('cfCupo').style.display = t ? '' : 'none';
+  document.getElementById('cfCupo').placeholder = t === 'pesos' ? 'Tope en pesos' : 'Tope en bolsas';
+  document.getElementById('cfCupoNota').textContent = t === 'bolsas' ? 'La emulsión no cuenta. 1 big bag = 40 bolsas, 1 tn a granel = 40 bolsas.'
+    : t === 'pesos' ? 'Se usa el precio del pedido, y si no tiene, el de la lista de precios.' : 'Sin cuenta: lo que pida por WhatsApp va a revisión.';
+  revisarMotivoCliente();
+}
+function revisarMotivoCliente() {
+  const o = cta.formOriginal;
+  const cupo = Number(document.getElementById('cfCupo').value) || 0;
+  const cambia = !!(o && o.tipo_cupo && (o.tipo_cupo !== cta.formTipo || (cta.formTipo && o.cupo !== cupo)));
+  document.getElementById('cfMotivoWrap').style.display = cambia ? '' : 'none';
+}
+document.querySelectorAll('#cfTipo button').forEach(b => b.addEventListener('click', () => elegirTipo(b.dataset.t)));
+document.getElementById('cfCupo').addEventListener('input', revisarMotivoCliente);
+document.getElementById('cfCancelar').addEventListener('click', () => document.getElementById('cliFormBg').classList.remove('show'));
+document.getElementById('cfGuardar').addEventListener('click', async () => {
+  const btn = document.getElementById('cfGuardar');
+  const nombre = document.getElementById('cfNombre').value.trim();
+  if (!nombre) return toast('Falta el nombre', 'err');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const o = cta.formOriginal;
+  const j = await accionCta({
+    action: 'guardarCliente', nombre, nombre_original: o ? o.cliente : '', telefono: document.getElementById('cfTel').value.trim(),
+    tipo_cupo: cta.formTipo, cupo: Number(document.getElementById('cfCupo').value) || 0, notas: document.getElementById('cfNotas').value.trim(),
+    activo: document.getElementById('cfActivo').checked, motivo: document.getElementById('cfMotivo').value.trim(), con_all: true
+  }, '✓ Cliente guardado');
+  btn.disabled = false; btn.textContent = 'Guardar';
+  if (!j) return;
+  document.getElementById('cliFormBg').classList.remove('show');
+  if (cta.abierto) { cta.abierto = nombre; renderFicha(); }
+});
+
+/* ----- pedir motivo (promesa) ----- */
+function pedirMotivo(o) {
+  return new Promise(resolve => {
+    const bg = document.getElementById('motivoModalBg');
+    document.getElementById('motTitulo').textContent = o.titulo;
+    document.getElementById('motTexto').textContent = o.texto || '';
+    document.getElementById('motTexto').style.display = o.texto ? '' : 'none';
+    document.getElementById('motLabel').innerHTML = h(o.label || 'Motivo') + (o.opcional ? '' : ' <span class="req">*</span>');
+    const inp = document.getElementById('motInput'), extra = document.getElementById('motExtra');
+    inp.value = ''; extra.value = '';
+    document.getElementById('motExtraWrap').style.display = o.extra ? '' : 'none';
+    document.getElementById('motExtraLabel').textContent = o.extra || '';
+    pedirMotivo.extra = '';
+    const fin = v => {
+      bg.classList.remove('show');
+      document.getElementById('motAceptar').onclick = null;
+      document.getElementById('motCancelar').onclick = null;
+      resolve(v);
+    };
+    document.getElementById('motAceptar').onclick = () => {
+      const v = inp.value.trim();
+      if (!v && !o.opcional) { toast('Escribí el motivo: queda registrado', 'err'); return; }
+      pedirMotivo.extra = extra.value.trim();
+      fin(v);
+    };
+    document.getElementById('motCancelar').onclick = () => fin(null);
+    bg.classList.add('show');
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+
+/* ----- arranque ----- */
+try { cta.datos = JSON.parse(localStorage.getItem('pavimax_cuentas_cache') || 'null'); } catch (_) {}
+if (location.hash === '#cuentas') mostrarVista('cuentas'); else { renderCuentas(); cargarCuentas(); }
+setInterval(cargarCuentas, 60000);
 </script>
 </body>
 </html>
